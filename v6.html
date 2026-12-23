@@ -674,6 +674,7 @@ tbody tr:hover td.scn{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .n7 .lst .li{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 8px;margin-bottom:5px}
 .n7 .lst .li.best{border-color:var(--ok)}
 .n7 .lst .li img{width:44px;height:58px;object-fit:cover;object-position:top;border-radius:6px;flex:none;cursor:zoom-in;border:1px solid var(--line)}
+.n7 .lst .li img:not([src]){background:var(--panel2)}
 .n7 .lst .li .noth{width:44px;text-align:center;font-size:20px;flex:none}
 .n7 .lst .lt{flex:1;min-width:0}.n7 .lst .lt b{font-size:14px}.n7 .lst .lt b em{font-style:normal;font-size:10.5px;color:#fff;background:var(--ok);border-radius:999px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 .n7 .lst .lt small{display:block;font-size:11.5px;color:var(--mut)}
@@ -2653,12 +2654,13 @@ function lstSet(c,arr){const o=JSON.parse(JSON.stringify(lstAll()));if(arr.lengt
 function n7today(){return new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'})}
 function mkThumb(file){return new Promise(r=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const w=320,h=Math.round(im.height*w/im.width);const cv=document.createElement('canvas');cv.width=w;cv.height=Math.min(h,640);cv.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);r(cv.toDataURL('image/jpeg',0.6))};im.onerror=()=>r('');im.src=u})}
 function lstEntry(o,th){return {id:'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),v:(o&&o.price)||0,ar:o&&o.excl?o.excl+'㎡':(o&&o.supply?'공급 '+o.supply+'㎡':''),fl:(o&&o.floor)||'',dong:(o&&o.dong)||'',d:n7today(),img:!!th}}
+function withTO(p,ms){return Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new Error('시간 초과')),ms))])}
 function lstImgSave(id,file){return shrinkImage(file).then(b=>IDB.put(id,b).then(()=>{syncImgUp(id,b)})).catch(()=>{})}
 const LIMG={};async function lstImgLoad(){for(const im of document.querySelectorAll('#n7_candList img[data-lim]')){const id=im.dataset.lim;if(LIMG[id]){im.src=LIMG[id];continue}
-  let b=null;try{b=await IDB.get(id)}catch(e){} if(!b&&syncReady())b=await syncImgDown(id); if(b){LIMG[id]=URL.createObjectURL(b);im.src=LIMG[id]}else im.replaceWith(Object.assign(document.createElement('span'),{className:'noth',textContent:'📄'}))}}
+  let b=null;try{b=await IDB.get(id)}catch(e){} if(!b&&syncReady())b=await syncImgDown(id); if(b){LIMG[id]=URL.createObjectURL(b);im.src=LIMG[id]}}}
 function applyMin(c){if(c.gap||c.p==='D')return false;const L=lstOf(c).filter(x=>x.v);if(!L.length)return false;const v=L[0].v;c.price=[v];c.lbl='호가 '+fmtE(v);const d=new Date();c.upd=(d.getMonth()+1)+'.'+d.getDate();
   if(c.cus)saveCus();else{ASK[c.id]={v,d:c.upd};try{N7set('ask',ASK)}catch(e){}}return true}
-function pickImages(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.onchange=()=>{if(i.files.length)cb([...i.files])};i.click()}
+function pickImages(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.style.cssText='position:fixed;left:-9999px;opacity:0';document.body.appendChild(i);i.onchange=()=>{const f=[...i.files];setTimeout(()=>i.remove(),1000);if(f.length)cb(f)};i.click()}
 function zoomImg(src){const d=document.createElement('div');d.className='n7zoom';d.innerHTML='<img src="'+src+'">';d.onclick=()=>d.remove();document.body.appendChild(d)}
 function migV2(){if(N7get('mv')>=2)return;const OLD='A|덕소 동부센트레빌 or 아이파크|84㎡',NEW='A|덕소 동부센트레빌|84㎡';
  const a=N7get('ask')||{},na={};Object.keys(a).forEach(k=>{const i=+k;na[i>=2?i+1:i]=a[k]});
@@ -2724,9 +2726,9 @@ function renderCand(f){
     c.id=C.length;C.push(c);saveCus();if(CAP&&CAP.ent){const en=CAP.ent;if(p!=='C')en.v=v;lstSet(c,[en]);if(CAP.file)lstImgSave(en.id,CAP.file).then(()=>renderCand(FILTER));}ADD=null;CAP=null;OPEN=c.id;renderCand(FILTER)};
   document.querySelectorAll('#n7_candList [data-del]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const id=+b.dataset.del;if(!confirm('이 후보를 삭제할까요?'))return;lstSet(C[id],[]);{const o=JSON.parse(JSON.stringify(navAll()));delete o[ckey(C[id])];N7set('nav',o);}C.splice(id,1);C.forEach((c,i)=>c.id=i);saveCus();OPEN=null;renderCand(FILTER)});
   document.querySelectorAll('#n7_candList [data-capp]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const c=C[+b.dataset.capp];window.N7CAP=Date.now();pickImages(async fs=>{window.N7CAP=Date.now();let ok=0,miss=0;
-    for(let i=0;i<fs.length;i++){b.textContent=`읽는 중… ${i+1}/${fs.length}`;let o=null;try{o=await readCapture(fs[i])}catch(er){o=null}
-      const en=lstEntry(o,1);await lstImgSave(en.id,fs[i]);const L=(lstAll()[ckey(c)]||[]).slice();L.push(en);lstSet(c,L);(o&&o.price)?ok++:miss++;window.N7CAP=Date.now();}
-    const ap=applyMin(c);OPEN=c.id;renderCand(FILTER);window.N7CAP=Date.now();toast(`매물 ${ok+miss}건 등록`+(miss?` · 금액 못 읽은 ${miss}건은 「적용」 대신 직접 입력`:'')+(ap?' · 최저 호가 반영':''))})});
+    for(let i=0;i<fs.length;i++){toast(`📷 캡처 읽는 중… ${i+1}/${fs.length}`+(i===0?' (처음엔 10초 정도)':''));let o=null,err='';try{o=await withTO(readCapture(fs[i]),45000)}catch(er){o=null;err=(er&&er.message)||'오류';}
+      const en=lstEntry(o,1);const L=(lstAll()[ckey(c)]||[]).slice();L.push(en);lstSet(c,L);OPEN=c.id;renderCand(FILTER);withTO(lstImgSave(en.id,fs[i]),20000).catch(()=>{}).then(()=>{if(OPEN===c.id)lstImgLoad()});if(err)console.warn('ocr',err);(o&&o.price)?ok++:miss++;window.N7CAP=Date.now();}
+    const ap=applyMin(c);OPEN=c.id;renderCand(FILTER);window.N7CAP=Date.now();toast(`매물 ${ok+miss}건 등록`+(miss?` · 금액 못 읽은 ${miss}건은 「금액 입력」으로`:'')+(ap?' · 최저 호가 반영':''))})});
   document.querySelectorAll('#n7_candList [data-lap]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const inp=document.getElementById('n7_askIn');inp.value=b.dataset.lap.split('|')[1];inp.focus();toast('금액을 넣었습니다 · 저장을 누르세요')});
   document.querySelectorAll('#n7_candList [data-lset]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const [ci,lid]=b.dataset.lset.split('|');const c=C[+ci];const t=prompt('이 매물의 호가를 만원 단위로 입력하세요 (예: 74000)');const v=+String(t||'').replace(/[^0-9]/g,'');if(!(v>=1000))return;
     lstSet(c,(lstAll()[ckey(c)]||[]).map(x=>x.id===lid?Object.assign({},x,{v}):x));applyMin(c);renderCand(FILTER)});
@@ -2878,7 +2880,7 @@ async function prepImage(file){ const url=URL.createObjectURL(file); const img=a
   for(let i=0;i<a.length;i+=4){ let v=a[i]>th?255:0; if(dark) v=255-v; a[i]=a[i+1]=a[i+2]=v; }
   g.putImageData(d,0,0); return {canvas:cv,url}; }
 async function readCapture(file){const w=await ocrWorker();const {canvas,url}=await prepImage(file);const {data}=await w.recognize(canvas);const o=parseListing(data.text,null);o.url=url;o.raw=data.text;return o}
-function pickImage(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{if(i.files[0])cb(i.files[0])};i.click()}
+function pickImage(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.cssText='position:fixed;left:-9999px;opacity:0';document.body.appendChild(i);i.onchange=()=>{const f=i.files[0];setTimeout(()=>i.remove(),1000);if(f)cb(f)};i.click()}
 let CAP=null;
 document.querySelectorAll('#n7_candSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#n7_candSeg button').forEach(x=>x.classList.toggle('on',x===b));FILTER=b.dataset.f;renderCand(FILTER)});
 document.querySelectorAll('#n7_regSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#n7_regSeg button').forEach(x=>x.classList.toggle('on',x===b));REG=+b.dataset.r;calc()});
