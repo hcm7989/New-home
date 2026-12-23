@@ -2627,7 +2627,8 @@ function renderHTL(){
 // candidates
 const C=[
  {p:'A',no:'①',nm:'덕소강변 라온프라이빗',sub:'59㎡ · 84㎡',reg:0,price:[72000,82000],lbl:'호가 7.2 / 8.2억',star:1},
- {p:'A',no:'②',nm:'덕소 동부센트레빌 or 아이파크',sub:'84㎡',reg:0,price:[73000,75000],lbl:'호가 7.3~7.5억'},
+ {p:'A',no:'②',nm:'덕소 동부센트레빌',sub:'84㎡',reg:0,price:[73000],lbl:'호가 7.3억'},
+ {p:'A',no:'②',nm:'덕소 아이파크',sub:'84㎡',reg:0,price:[75000],lbl:'호가 7.5억'},
  {p:'A',no:'③',nm:'다산 e편한세상 3차',sub:'21평',reg:0,price:[82000],lbl:'호가 8.2억'},
  {p:'A',no:'',nm:'매탄위브하늘채',sub:'59㎡ · 수원 영통',reg:1,price:[82000],lbl:'호가 8.2억'},
  {p:'A',no:'',nm:'화서역푸르지오더에듀포레',sub:'59㎡ · 수원 장안',reg:1,price:[80000],lbl:'호가 8억'},
@@ -2655,7 +2656,11 @@ function applyMin(c){if(c.gap||c.p==='D')return false;const L=lstOf(c).filter(x=
   if(c.cus)saveCus();else{ASK[c.id]={v,d:c.upd};try{N7set('ask',ASK)}catch(e){}}return true}
 function pickImages(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.onchange=()=>{if(i.files.length)cb([...i.files])};i.click()}
 function zoomImg(src){const d=document.createElement('div');d.className='n7zoom';d.innerHTML='<img src="'+src+'">';d.onclick=()=>d.remove();document.body.appendChild(d)}
-function initData(){C.length=0;C0.forEach(c=>C.push(JSON.parse(JSON.stringify(c))));
+function migV2(){if(N7get('mv')>=2)return;const OLD='A|덕소 동부센트레빌 or 아이파크|84㎡',NEW='A|덕소 동부센트레빌|84㎡';
+ const a=N7get('ask')||{},na={};Object.keys(a).forEach(k=>{const i=+k;na[i>=2?i+1:i]=a[k]});
+ const mv=o=>{o=JSON.parse(JSON.stringify(o||{}));if(o[OLD]){o[NEW]=o[OLD];delete o[OLD]}return o};
+ if(!S.n7)S.n7={};S.n7.ask=na;S.n7.lst=mv(N7get('lst'));S.n7.nav=mv(N7get('nav'));N7set('mv',2)}
+function initData(){migV2();C.length=0;C0.forEach(c=>C.push(JSON.parse(JSON.stringify(c))));
  try{CUS=JSON.parse(JSON.stringify(N7get('cus')||[]))}catch(e){CUS=[]} CUS.forEach(c=>C.push(c));
  try{ASK=JSON.parse(JSON.stringify(N7get('ask')||{}))}catch(e){ASK={}}
  C.forEach((c,i)=>{c.id=i;const a=c.cus?null:ASK[i];if(a){if(c.gap)c.gap=a.v;else c.price=[a.v];c.lbl=(c.gap?(c.p==='C'&&c.sub.includes('재개발')?'초기 ':'갭 '):'호가 ')+fmtE(a.v);c.upd=a.d}});}
