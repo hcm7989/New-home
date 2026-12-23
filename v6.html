@@ -667,6 +667,7 @@ tbody tr:hover td.scn{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .n7 #n7_nextTodo .step .n{flex:0 0 20px;height:20px;font-size:11px}
 .n7 #n7_nextTodo .step .m{font-size:13.5px}
 .n7 #n7_nextTodo .note{margin-top:4px}
+.legend .lgt{cursor:pointer;user-select:none;padding:3px 8px;border-radius:999px;border:1px solid rgba(127,127,127,.3);transition:opacity .15s}.legend .lgt.off{opacity:.4;text-decoration:line-through}.legend .lgt.off i{background:var(--mut)!important}
 </style>
 </head>
 <body>
@@ -782,12 +783,14 @@ tbody tr:hover td.scn{background:color-mix(in srgb,var(--acc) 16%,transparent)}
     <h3>매매수급지수 (100 미만 = 매도자 우위)</h3>
     <div class="chart" id="chSupply"></div>
     <div class="legend" id="lgSupply"></div>
+    <div class="note" style="margin-top:4px">지역 이름을 누르면 선을 껐다 켤 수 있습니다.</div>
   </div>
   <div class="card">
     <h3 style="margin-top:0">지수 추이 (2018.12 = 100)</h3>
     <div class="seg" id="segIdx"></div>
     <div class="chart" id="chIdx"></div>
     <div class="legend" id="lgIdx"></div>
+    <div class="note" style="margin-top:4px">지역 이름을 누르면 선을 껐다 켤 수 있습니다. 남양주는 굵은 빨간 선입니다.</div>
     <div class="note">과거 패턴: 고가주택 규제로 강남만 내린 2020년엔 경기가 2년 더 올랐고(풍선효과), 금리·전체 대출이 조인 2018·2022년엔 경기가 함께, 더 깊게 내렸습니다. 2022년 남양주는 고점(1월) 대비 −18.9%, 바닥은 2023년 12월로 가장 늦었습니다.</div>
   </div>
   <div class="card">
@@ -1708,18 +1711,29 @@ function renderSell(){
     keys.forEach(k=>{const v=W.series[k][i]; tr.appendChild(el('td',v<0?'dn':v>0?'up':'',v==null?'—':v.toFixed(2)));}); tbody.appendChild(tr);} t.appendChild(tbody);
   // supply
   const sp=DATA.supply, cols={'동남권':'var(--up)','경기':'var(--acc)','동부1권':'var(--ok)','경부1권':'var(--warn)'};
-  lineChart($('chSupply'),sp.dates,Object.keys(cols).map(k=>({name:k,color:cols[k],values:sp.series[k]})),{refs:[{y:100,color:'var(--mut)'}],xfmt:d=>d.slice(5),h:180,aria:'매매수급지수 최근 12주'});
-  const lg=$('lgSupply'); lg.replaceChildren(); Object.entries(cols).forEach(([k,c])=>{const s=el('span'); const i=el('i'); i.style.background=c; s.append(i,document.createTextNode(k)); lg.appendChild(s);});
+  const supAll=Object.keys(cols).map(k=>({name:k,color:cols[k],values:sp.series[k]}));
+  const drawSup=()=>{const hid=S.hideSup||[]; lineChart($('chSupply'),sp.dates,supAll.filter(x=>!hid.includes(x.name)),{refs:[{y:100,color:'var(--mut)'}],xfmt:d=>d.slice(5),h:180,aria:'매매수급지수 최근 12주'}); toggleLegend($('lgSupply'),supAll,'hideSup',drawSup);};
+  drawSup();
   renderIdx();
 }
 const IDX_SETS={'경기권':['서울','경기','남양주','구리','하남'],'남부':['송파','분당','수지','안양동안','남양주'],'핵심':['서울','송파','경기','남양주']};
 function renderIdx(){
   const seg=$('segIdx'); if(!seg.children.length) Object.keys(IDX_SETS).forEach(k=>{const b=el('button',null,k); b.dataset.k=k; b.onclick=()=>{S.idxSet=k;save();renderIdx();}; seg.appendChild(b);});
   [...seg.children].forEach(b=>b.classList.toggle('on',b.dataset.k===S.idxSet));
-  const mi=DATA.monthlyIndex, palette=['var(--acc)','var(--warn)','var(--up)','var(--ok)','var(--purple)'];
-  const ser=IDX_SETS[S.idxSet].map((k,i)=>({name:k,color:k==='남양주'?'var(--up)':palette[i%5],values:mi.series[k],w:k==='남양주'?3:2}));
-  lineChart($('chIdx'),mi.months,ser,{refs:[{y:100,color:'var(--ref)'}],xfmt:m=>m.slice(0,4),fmt:v=>v.toFixed(0),tipFmt:v=>v.toFixed(1),h:220,aria:'매매지수 추이'});
-  const lg=$('lgIdx'); lg.replaceChildren(); ser.forEach(s=>{const sp=el('span'); const i=el('i'); i.style.background=s.color; sp.append(i,document.createTextNode(s.name)); lg.appendChild(sp);});
+  const mi=DATA.monthlyIndex, palette=['var(--acc)','var(--warn)','var(--ok)','var(--purple)'];
+  let pi=0; const ser=IDX_SETS[S.idxSet].map(k=>({name:k,color:k==='남양주'?'var(--up)':palette[(pi++)%4],values:mi.series[k],w:k==='남양주'?3:2}));
+  const drawIdx=()=>{if(!Array.isArray(S.hideIdx))S.hideIdx=[]; if(ser.every(x=>S.hideIdx.includes(x.name))) S.hideIdx=S.hideIdx.filter(n=>n!=='남양주'&&n!==ser[0].name); const hid=S.hideIdx; lineChart($('chIdx'),mi.months,ser.filter(x=>!hid.includes(x.name)),{refs:[{y:100,color:'var(--ref)'}],xfmt:m=>m.slice(0,4),fmt:v=>v.toFixed(0),tipFmt:v=>v.toFixed(1),h:220,aria:'매매지수 추이'}); toggleLegend($('lgIdx'),ser,'hideIdx',drawIdx);};
+  drawIdx();
+}
+// 범례를 눌러 지역 선 껐다 켜기 (마지막 1개는 끌 수 없음)
+function toggleLegend(lg,ser,key,redraw){
+  lg.replaceChildren(); if(!Array.isArray(S[key])) S[key]=[]; const hid=S[key];
+  ser.forEach(x=>{const sp=el('span'); const i=el('i'); i.style.background=x.color; sp.append(i,document.createTextNode(x.name));
+    const off=hid.includes(x.name); sp.className='lgt'+(off?' off':''); sp.setAttribute('role','button'); sp.setAttribute('aria-pressed',String(!off));
+    sp.onclick=()=>{const h=S[key]; const j=h.indexOf(x.name);
+      if(j>=0) h.splice(j,1); else { if(ser.filter(y=>!h.includes(y.name)).length<=1) return; h.push(x.name); }
+      save(); redraw();};
+    lg.appendChild(sp);});
 }
 
 /* ================= 렌더: 갭 ================= */
