@@ -436,10 +436,15 @@ tbody tr:hover td.scn{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 
 
 /* ===== v6 정비 (목표 중심 화면) ===== */
+.n7 .ctab{table-layout:fixed;width:100%}
+.n7 .ctab th,.n7 .ctab td{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;position:static;background:transparent}
+.n7 .ctab td.sel{background:var(--accbg)}
+.n7 .ctab.c4 th{width:19%}.n7 .ctab.c4 td{width:20.25%}
+.n7 .sheet .in{overflow-x:hidden;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .n7 .plan{border:0;padding:0;margin:0 0 12px;background:none;box-shadow:none}
 .n7{--badbg:rgba(215,48,63,.10);--wbg2:var(--wbg)}
 .n7 .tC{background:var(--fg);color:var(--bg)}
-.n7 .sheet{position:fixed;inset:0;background:rgba(10,15,24,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.n7 .sheet{position:fixed;inset:0;background:rgba(10,15,24,.55);z-index:1000;display:flex;align-items:flex-end;justify-content:center}
 .n7 .sheet[hidden]{display:none}
 .n7 :root{--bg:#F4F6F9;--panel:#fff;--panel2:#F1F4F8;--line:#E3E8EF;--fg:#0F1A2A;--fg2:#3A4A5E;--mut:#6B7C90;
 --acc:#2F6FEB;--accbg:rgba(47,111,235,.08);--ok:#14935C;--okbg:#E9F7F0;--warn:#C27400;--wbg:#FFF6E6;--bad:#D7303F;--badbg:#FDECEE;--r:14px}
@@ -473,7 +478,7 @@ tbody tr:hover td.scn{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .n7 .goal .gopt{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 11px;color:#fff;font:inherit;text-align:left;cursor:pointer}
 .n7 .goal .gopt:active{background:rgba(255,255,255,.25)}
 .n7 .goal .ghint{font-size:11px;opacity:.75;margin-top:8px;text-align:right}
-.n7 .sheet{position:fixed;inset:0;background:rgba(15,26,42,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.n7 .sheet{position:fixed;inset:0;background:rgba(15,26,42,.45);z-index:1000;display:flex;align-items:flex-end;justify-content:center}
 .n7 .sheet[hidden]{display:none}
 .n7 .sheet .in{background:var(--bg);width:100%;max-width:430px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px 24px}
 .n7 .sheet .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -2519,6 +2524,7 @@ bindAff(); render();
 /* ===== v6 정비 (목표 중심 화면) ===== */
 (function(){
 'use strict';
+{const sh=document.getElementById('n7_cmpSheet');if(sh){const w=document.createElement('div');w.className='n7';w.appendChild(sh);document.body.appendChild(w);}}
 function N7get(k){return (S.n7||{})[k]}
 function N7set(k,v){if(!S.n7)S.n7={};S.n7[k]=v;save();}
 
