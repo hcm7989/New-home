@@ -1197,6 +1197,7 @@ tbody tr:hover td.scn{background:color-mix(in srgb,var(--acc) 16%,transparent)}
     <label class="f"><span>동기화 켜기</span><input type="checkbox" id="in-syncOn"></label>
     <label class="f"><span>동기화 코드<span class="mut">모든 기기에 같은 코드를 넣어야 합니다</span></span><span><input type="text" id="in-syncTok" style="width:11em;text-align:left;font-family:ui-monospace,monospace"><button class="btn sm" id="btnSyncTokNew" style="margin-left:6px">새로 만들기</button></span></label>
     <label class="f" style="flex-wrap:wrap"><span>Apps Script 웹 앱 주소<span class="mut">‘자금’의 시트 연동 주소와 같은 주소</span></span><input type="url" id="in-syncUrl" class="wide" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <div class="f" style="flex-wrap:wrap;gap:6px;margin-top:8px"><span>한 번에 연결<span class="mut">PC에서 「연결 코드 복사」 → 휴대폰에서 붙여넣기</span></span><span style="display:flex;gap:6px;flex:1;min-width:220px"><input type="text" id="in-linkCode" placeholder="HS1:… 연결 코드 붙여넣기" style="flex:1;min-width:0;text-align:left"><button class="btn sm pri" id="btnLinkApply">연결</button><button class="btn sm" id="btnLinkCopy">연결 코드 복사</button></span></div>
     <div class="btns" style="margin-top:10px"><button class="btn pri" id="btnSyncNow">지금 동기화</button><button class="btn" id="btnBackupOut">백업 파일 저장</button><label class="btn" for="backupIn">백업 불러오기</label><input type="file" id="backupIn" accept=".json,application/json" hidden></div>
     <details style="margin-top:10px"><summary>처음 한 번 설정하기 (PC에서)</summary><div class="note" style="font-size:12.5px;line-height:1.7">
       ① ‘2026 주식 포트폴리오 통합본’ 시트 → 확장 프로그램 → <b>Apps Script</b><br>
@@ -2501,6 +2502,11 @@ renderSyncCard(); if(syncReady()) syncPull(true);
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&syncReady()&&!(window.N7CAP&&Date.now()-window.N7CAP<60000)) syncPull(false); });
 window.addEventListener('online',()=>{ if(syncReady()) syncPull(true); });
 $('in-syncOn').onchange=e=>{ S.syncOn=e.target.checked; S.syncHash=''; save(); renderSyncCard(); if(syncReady()) syncPull(false); };
+$('btnLinkCopy').onclick=async()=>{ if(!S.syncTok||!/^https:\/\/script\.google\.com\//.test(S.sheetUrl||'')){toast('이 기기에 동기화 코드와 주소가 아직 없습니다');return}
+  const code='HS1:'+btoa(unescape(encodeURIComponent(JSON.stringify({u:S.sheetUrl,t:S.syncTok}))));
+  try{await navigator.clipboard.writeText(code);toast('연결 코드를 복사했습니다 · 카톡 등으로 휴대폰에 보내세요')}catch(e){$('in-linkCode').value=code;$('in-linkCode').select();toast('아래 칸의 코드를 직접 복사하세요')} };
+$('btnLinkApply').onclick=async()=>{ const v=($('in-linkCode').value||'').trim(); try{ const o=JSON.parse(decodeURIComponent(escape(atob(v.replace(/^HS1:/,'')))));
+  if(!o.u||!o.t) throw 0; S.sheetUrl=o.u; S.syncTok=o.t; S.syncOn=true; S.syncTs=0; S.syncHash=''; save(); renderSyncCard(); $('in-linkCode').value=''; toast('연결했습니다 · 데이터를 불러옵니다'); await syncPull(false); }catch(e){ toast('연결 코드가 올바르지 않습니다') } };
 $('in-syncTok').onchange=e=>{ S.syncTok=e.target.value.trim(); S.syncTs=0; S.syncHash=''; save(); renderSyncCard(); };
 $('btnSyncTokNew').onclick=()=>{ if(S.syncOn&&!confirm('새 코드를 만들면 Apps Script 코드도 다시 붙여넣고 배포해야 합니다. 계속할까요?')) return; S.syncTok=newToken(); S.syncTs=0; S.syncHash=''; save(); renderSyncCard(); };
 $('in-syncUrl').onchange=e=>{ S.sheetUrl=e.target.value.trim(); if($('in-sheetUrl')) $('in-sheetUrl').value=S.sheetUrl; S.syncTs=0; save(); renderSyncCard(); };
