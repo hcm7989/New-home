@@ -1,7 +1,7 @@
 {
-  "name": "갈아타기 전략 노트 v6",
-  "short_name": "갈아타기6",
-  "description": "덕소 → 상급지 갈아타기: 매도 신호 · 갭 추적 · 자금/DSR · 플랜·세금",
+  "name": "Home Step",
+  "short_name": "Home Step",
+  "description": "Home Step — 덕소 → 상급지 갈아타기: 매도 신호 · 후보 호가 · 자금/특례 · 로드맵",
   "start_url": "./v6.html",
   "scope": "./",
   "display": "standalone",
@@ -11,10 +11,22 @@
   "lang": "ko",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%230F1923'/%3E%3Ctext x='256' y='340' font-size='280' text-anchor='middle'%3E🏠%3C/text%3E%3C/svg%3E",
+      "src": "icons/homestep-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/homestep-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/homestep-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

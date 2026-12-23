@@ -6,10 +6,12 @@
 <meta name="theme-color" content="#0A0F18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="갈아타기">
+<meta name="apple-mobile-web-app-title" content="Home Step">
+<link rel="apple-touch-icon" href="icons/homestep-180.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/homestep-64.png">
 <link rel="manifest" href="manifest6.json">
 <script>try{var _t=(JSON.parse(localStorage.getItem('newhome_v5')||'{}').theme)||'auto';document.documentElement.dataset.theme=_t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):_t;}catch(e){document.documentElement.dataset.theme='dark';}</script>
-<title>갈아타기 전략 노트 v6</title>
+<title>Home Step · 갈아타기 전략</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -697,7 +699,7 @@ tbody tr:hover td.scn{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 <symbol id="i-more" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/></symbol>
 <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h2.2L9 4h6l1.8 2.5H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
-<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M12 17v-6.5M9.3 13.2 12 10.5l2.7 2.7"/></symbol>
 <symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8.5 20l2-4M15.5 20l-2-4"/></symbol>
 <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -710,7 +712,7 @@ tbody tr:hover td.scn{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 </defs></svg>
 <div class="app">
 <aside class="side">
-  <div class="brandrow"><span class="logo"><svg><use href="#i-home"/></svg></span><div><b>갈아타기 전략 노트</b><small>덕소 → 상급지 · v6</small></div></div>
+  <div class="brandrow"><span class="logo"><svg><use href="#i-home"/></svg></span><div><b>Home Step</b><small>덕소 → 상급지 갈아타기</small></div></div>
   <nav>
     <button data-go="n7-goal" class="on"><svg class="ic"><use href="#i-dash"/></svg>목표</button>
     <button data-go="n7-cand"><svg class="ic"><use href="#i-target"/></svg>후보</button>
@@ -2478,7 +2480,7 @@ $('themeBtn').onclick=()=>{ const order=['auto','light','dark']; S.theme=order[(
 mqLight.addEventListener('change',()=>{ if((S.theme||'auto')==='auto') applyTheme(); });
 applyTheme();
 $('btnAddTodo').onclick=()=>{const v=$('in-newTodo').value.trim(); if(!v) return; S.todos.push({id:'u'+Date.now(),t:v}); $('in-newTodo').value=''; save(); renderAll();};
-$('shareBtn').onclick=async()=>{ const u=location.href.split('#')[0]; try{ if(navigator.share) await navigator.share({title:'갈아타기 전략 노트',url:u}); else {await navigator.clipboard.writeText(u); toast('링크를 복사했습니다');} }catch(e){} };
+$('shareBtn').onclick=async()=>{ const u=location.href.split('#')[0]; try{ if(navigator.share) await navigator.share({title:'Home Step · 갈아타기 전략 노트',url:u}); else {await navigator.clipboard.writeText(u); toast('링크를 복사했습니다');} }catch(e){} };
 let rT; window.addEventListener('resize',()=>{clearTimeout(rT); rT=setTimeout(()=>{renderSell(); if((S.uView||'table')==='map') fitMapBox(); else renderGap(); renderDash();},200);});
 renderAll();
 loadData();
