@@ -688,6 +688,15 @@ tbody tr:hover td.scn{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .n7 .nav .nvb{display:block;text-align:center;background:#03C75A;color:#fff;font-weight:800;border-radius:10px;padding:10px;text-decoration:none;font-size:14px}
 .n7 .nav .nvs{font-size:11.5px;color:var(--mut);margin-top:6px}.n7 .nav .lnk{border:0;background:none;color:var(--acc);font-size:11.5px;padding:0;text-decoration:underline}
 .n7 .nav .r input{flex:1;min-width:0;width:auto}
+.n7 .edit .r.one{flex-wrap:nowrap;margin-top:0}
+.n7 .edit .r.one input[type=number]{width:6.8em;min-width:0;padding-left:8px;padding-right:6px;-moz-appearance:textfield}.n7 .edit .r.one input::-webkit-inner-spin-button,.n7 .edit .r.one input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.n7 .edit .r.one .nvb{display:inline-flex;align-items:center;white-space:nowrap;background:#03C75A;color:#fff;font-weight:700;border-radius:8px;padding:7px 10px;text-decoration:none;font-size:13px;margin-left:auto}
+.n7 .edit .r.one .more{padding:6px 8px;min-width:0}
+.n7 .edit .r.one button{white-space:nowrap}
+.n7 .nav{margin-top:8px;padding-top:0;border-top:0}
+.n7 .lst .qm{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-size:11px;font-weight:800;line-height:16px;padding:0;margin-left:4px;vertical-align:1px;cursor:pointer}
+.n7 .lst .qtip{margin:0 0 6px;background:var(--panel);border-radius:8px;padding:8px 10px}
+@media(max-width:420px){.n7 .edit .r.one{gap:4px}.n7 .edit .r.one input[type=number]{width:5.9em;font-size:14px}.n7 .edit .r.one .nvb{padding:7px 8px;font-size:12px}.n7 .edit .r.one .cp,.n7 .edit .r.one .sv{padding-left:8px;padding-right:8px;font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -2687,16 +2696,17 @@ function fit(c){
 function navAll(){const o=N7get('nav');return (o&&typeof o==='object')?o:{}}
 function navUrl(c){const v=navAll()[ckey(c)];if(v){if(/^\d+$/.test(v))return isMob?`https://m.land.naver.com/complex/info/${v}?tradTpCd=A1&ptpNo=1`:`https://new.land.naver.com/complexes/${v}?a=APT:ABYG:JGC&e=RETAIL&b=A1`;return v}
   const q=c.nm.split(/\s+or\s+|·/)[0].replace(/\s*분양권$/,'').trim();return LINKS.naver(q)}
+let NVOPEN=null;
 function navHtml(c){const v=navAll()[ckey(c)];
-  return `<div class="nav"><a class="nvb" href="${navUrl(c)}" target="_blank" rel="noopener">🏠 네이버부동산 ${v?'단지 페이지':'에서 찾기'} ↗</a>
-  <div class="nvs">${v?`✓ 단지 연결됨${/^\d+$/.test(v)?' ('+v+')':''} · <button class="lnk" data-nvdel="${c.id}">해제</button>`:'처음엔 검색 결과로 열립니다. 단지 페이지 주소(…/complexes/숫자)나 공유 링크를 붙여넣으면 다음부터 바로 열립니다.'}</div>
+  return `<div class="nav">
+  <div class="nvs">${v?`✓ 단지 연결됨${/^\d+$/.test(v)?' ('+v+')':''} · <button class="lnk" data-nvdel="${c.id}">해제</button>`:'지금은 검색 결과로 열립니다. 네이버부동산 단지 페이지 주소(…/complexes/숫자)나 공유 링크를 붙여넣으면 다음부터 바로 열립니다.'}</div>
   ${v?'':`<div class="r"><input type="url" id="n7_nvIn" placeholder="네이버부동산 단지 주소 붙여넣기"><button class="sv" data-nvsv="${c.id}">연결</button></div>`}</div>`}
 const fmtP=v=>{const e=Math.floor(v/10000),r=v%10000;return (e?e+'억':'')+(r?(e?' ':'')+r.toLocaleString():'')};
 function lstHtml(c){const L=lstOf(c);const auto=!(c.gap||c.p==='D');
-  let h=`<div class="lst"><div class="lh"><b>📋 매물 리스트</b><span class="mut">${L.length?L.length+'건'+(L[0].v?' · 최저 '+fmtP(L[0].v):''):'아직 없음'}</span></div>`;
-  if(!L.length) h+=`<div class="lempty">📷 캡처를 누르면 네이버부동산 매물 화면을 읽어 여기에 쌓입니다. 여러 장을 한 번에 골라도 됩니다.</div>`;
+  let h=`<div class="lst"><div class="lh"><b>📋 매물 리스트 <button class="qm" data-qm="1" aria-label="도움말">?</button></b><span class="mut">${L.length?L.length+'건'+(L[0].v?' · 최저 '+fmtP(L[0].v):''):'아직 없음'}</span></div>`;
+  if(!L.length) h+=`<div class="lempty">📷 캡처로 매물 화면을 넣으면 여기에 쌓입니다 (여러 장 가능)</div>`;
   L.forEach((x,i)=>{h+=`<div class="li${i===0&&x.v?' best':''}">${x.th?`<img src="${x.th}" data-zoom="1">`:x.img?`<img data-lim="${x.id}" data-zoom="1" alt="">`:'<span class="noth">📄</span>'}<div class="lt"><b>${x.v?fmtP(x.v):'금액 ?'}${i===0&&x.v?'<em>최저</em>':''}</b><small>${[x.ar,x.fl&&x.fl+'층',x.dong&&x.dong+'동'].filter(Boolean).join(' · ')||'정보 없음'}</small><small>${x.d.slice(5).replace('-','.')} 등록</small></div><div class="la">${x.v?`<button data-lap="${c.id}|${x.v}">적용</button>`:`<button data-lset="${c.id}|${x.id}">금액 입력</button>`}<button class="x" data-ldel="${c.id}|${x.id}">✕</button></div></div>`});
-  h+=`<div class="note" style="margin-top:6px">${auto?'캡처로 매물을 넣으면 리스트의 <b>최저 호가</b>가 후보 호가로 자동 반영됩니다. 다른 매물 기준으로 보려면 「적용」 후 저장.':'갭·분양권 후보는 기록만 쌓이고, 금액은 직접 저장합니다.'}</div></div>`;
+  h+=`<div class="note qtip" hidden>${auto?'캡처로 매물을 넣으면 리스트의 <b>최저 호가</b>가 후보 호가로 자동 반영됩니다. 다른 매물 기준으로 보려면 「적용」 후 저장.':'갭·분양권 후보는 기록만 쌓이고, 금액은 직접 저장합니다.'}</div></div>`;
   return h}
 function renderCand(f){
   let h='';['A','B','C','D'].forEach(p=>{if(f!=='all'&&f!==p)return;
@@ -2704,7 +2714,7 @@ function renderCand(f){
     h+=`<div class="plan"><div class="ph"><span class="tag ${PL[p][0]}">PLAN ${p}</span><span class="nm">${PL[p][1]}</span><span class="sub">${PL[p][2]}</span></div>`;
     list.forEach(c=>{const [k,t]=fit(c);
       h+=`<div class="apt" data-id="${c.id}"><span class="lb ${c.reg?'b-reg':'b-ok'}">${c.reg?'규제':'비규제'}</span><div class="nm">${c.star?'★ ':''}${c.nm}${c.cus?'<span class="new">추가</span>':''}<small>${c.sub}${c.upd?' · <span class="upd">호가 갱신 '+c.upd+'</span>':''}${(()=>{const n=lstOf(c).length;return n?' · <span class="lcnt">📋 매물 '+n+'건</span>':''})()}</small></div><div class="pr">${c.lbl}<small class="fit ${k}">${t}</small></div></div>`;
-      if(OPEN===c.id){const v=c.gap||c.price[0];h+=`<div class="edit"><b>${c.gap?'필요 투자금(갭)':'호가'} 입력</b> <span class="mut">· 만원 단위</span><div class="r"><input type="number" id="n7_askIn" value="${v}" step="500"><span>만</span><button class="sv" data-sv="${c.id}">저장</button><button class="cp" data-capp="${c.id}">📷 캡처</button>${c.cus?`<button class="cp dl" data-del="${c.id}">삭제</button>`:''}</div>${navHtml(c)}${lstHtml(c)}</div></div>`}});
+      if(OPEN===c.id){const v=c.gap||c.price[0];h+=`<div class="edit"><div class="r one"><input type="number" id="n7_askIn" value="${v}" step="500" title="${c.gap?'필요 투자금(갭)':'호가'} · 만원" aria-label="${c.gap?'필요 투자금(갭)':'호가'} 만원"><span>만</span><button class="sv" data-sv="${c.id}">저장</button><button class="cp" data-capp="${c.id}">📷 캡처</button><a class="nvb" href="${navUrl(c)}" target="_blank" rel="noopener">🏠 네이버 ↗</a><button class="cp more" data-nvt="${c.id}" title="네이버 단지 연결" aria-label="네이버 단지 연결">${navAll()[ckey(c)]?'🔗':'⋯'}</button>${c.cus?`<button class="cp dl" data-del="${c.id}">삭제</button>`:''}</div>${NVOPEN===c.id?navHtml(c):''}${lstHtml(c)}</div></div>`}});
     if(ADD===p){const gp=p==='C';const K=CAP||{};h+=`<div class="form">${K.url?`<img class="capimg" src="${K.url}"><div class="capmsg">${K.msg||''}</div>`:''}<div class="fl"><span>단지명</span><input type="text" id="n7_aNm" placeholder="예: 별내 ○○아파트" value="${K.name||''}"></div><div class="fl"><span>평형·메모</span><input type="text" id="n7_aSub" placeholder="예: 59㎡ · 역 도보 5분" value="${K.sub||''}"></div><div class="fl"><span>지역</span><div class="tg" id="n7_aReg"><button class="${AREG?'':'on'}" data-r="0">비규제</button><button class="${AREG?'on':''}" data-r="1">규제</button></div></div><div class="fl"><span>${gp?'갭(투자금)':'호가'}</span><input type="number" id="n7_aV" step="500" placeholder="만원" value="${(!gp&&K.price)||''}"><span>만</span></div><div class="bt"><button class="cp" id="n7_aCancel" style="background:var(--panel2)">취소</button><button class="sv" id="n7_aSave" style="background:var(--acc);color:#fff">PLAN ${p}에 추가</button></div></div>`}
     else if(CAPING===p) h+=`<div class="form"><div class="capmsg">📷 캡처 글자 읽는 중… (처음 한 번은 10초 정도)</div></div>`
     else h+=`<div class="addrow"><button class="capb" data-cap="${p}">📷 캡처로 추가</button><button class="addb" data-add="${p}">+ 직접 입력</button></div>`;
@@ -2738,6 +2748,9 @@ function renderCand(f){
   document.querySelectorAll('#n7_candList [data-nvsv]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const c=C[+b.dataset.nvsv];const v=parseNaver(document.getElementById('n7_nvIn').value);if(!v){toast('네이버부동산 단지 주소를 붙여넣어 주세요');return}const o=JSON.parse(JSON.stringify(navAll()));o[ckey(c)]=v;N7set('nav',o);renderCand(FILTER);toast('단지 페이지를 연결했습니다')});
   document.querySelectorAll('#n7_candList [data-nvdel]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const c=C[+b.dataset.nvdel];const o=JSON.parse(JSON.stringify(navAll()));delete o[ckey(c)];N7set('nav',o);renderCand(FILTER)});
   document.querySelectorAll('#n7_candList .nav a').forEach(a=>a.onclick=e=>e.stopPropagation());
+  document.querySelectorAll('#n7_candList [data-nvt]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const id=+b.dataset.nvt;NVOPEN=NVOPEN===id?null:id;renderCand(FILTER)});
+  document.querySelectorAll('#n7_candList [data-qm]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const t=b.closest('.lst').querySelector('.qtip');t.hidden=!t.hidden});
+  document.querySelectorAll('#n7_candList .edit a.nvb').forEach(a=>a.onclick=e=>e.stopPropagation());
   document.querySelectorAll('#n7_candList [data-zoom]').forEach(im=>im.onclick=(e)=>{e.stopPropagation();if(im.src)zoomImg(im.src)});
   lstImgLoad();
   document.querySelectorAll('#n7_candList [data-sv]').forEach(b=>b.onclick=()=>{const id=+b.dataset.sv,v=+document.getElementById('n7_askIn').value;if(!v)return;
