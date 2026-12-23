@@ -696,7 +696,8 @@ tbody tr:hover td.scn{background:color-mix(in srgb,var(--acc) 16%,transparent)}
     <button data-go="n7-goal" class="on"><svg class="ic"><use href="#i-dash"/></svg>목표</button>
     <button data-go="n7-cand"><svg class="ic"><use href="#i-target"/></svg>후보</button>
     <button data-go="n7-money"><svg class="ic"><use href="#i-wallet"/></svg>자금</button>
-    <button data-go="n7-road"><svg class="ic"><use href="#i-trend"/></svg>로드맵</button>
+    <button data-go="n7-road"><svg class="ic"><use href="#i-layers"/></svg>로드맵</button>
+    <button data-go="p-sell"><svg class="ic"><use href="#i-trend"/></svg>매도 신호</button>
     <button data-go="n7-qa"><svg class="ic"><use href="#i-check"/></svg>상담</button>
     <div class="sep">분석 도구</div>
     <button data-go="p-home"><svg class="ic"><use href="#i-dash"/></svg>갭 대시보드</button>
@@ -704,7 +705,6 @@ tbody tr:hover td.scn{background:color-mix(in srgb,var(--acc) 16%,transparent)}
     <button data-go="p-real"><svg class="ic"><use href="#i-target"/></svg>현실 후보 상세</button>
     <button data-go="p-ask"><svg class="ic"><use href="#i-cam"/></svg>호가 캡처</button>
     <button data-go="p-money"><svg class="ic"><use href="#i-wallet"/></svg>자금 · 세금 상세</button>
-    <button data-go="p-sell"><svg class="ic"><use href="#i-trend"/></svg>매도 신호</button>
     <button data-go="p-commute"><svg class="ic"><use href="#i-train"/></svg>직주근접</button>
     <button data-go="p-more"><svg class="ic"><use href="#i-more"/></svg>더보기 · 동기화</button>
   </nav>
@@ -1183,7 +1183,8 @@ tbody tr:hover td.scn{background:color-mix(in srgb,var(--acc) 16%,transparent)}
   <button data-go="n7-goal" class="on"><svg class="ic"><use href="#i-dash"/></svg>목표</button>
   <button data-go="n7-cand"><svg class="ic"><use href="#i-target"/></svg>후보</button>
   <button data-go="n7-money"><svg class="ic"><use href="#i-wallet"/></svg>자금</button>
-  <button data-go="n7-road"><svg class="ic"><use href="#i-trend"/></svg>로드맵</button>
+  <button data-go="p-sell"><svg class="ic"><use href="#i-trend"/></svg>매도</button>
+  <button data-go="n7-road"><svg class="ic"><use href="#i-layers"/></svg>로드맵</button>
   <button data-go="n7-qa"><svg class="ic"><use href="#i-check"/></svg>상담</button>
   <button data-go="p-more"><svg class="ic"><use href="#i-more"/></svg>더보기</button>
 </div></nav>
@@ -2402,7 +2403,7 @@ async function loadData(){
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',ev=>{ev.preventDefault(); go(b.dataset.go);}));
 const PG_T={'n7-goal':'목표','n7-cand':'후보','n7-money':'자금','n7-road':'로드맵','n7-qa':'상담','p-home':'갭 대시보드','p-gap':'단지 탐색','p-real':'현실 후보','p-ask':'호가 캡처','p-money':'자금 · 세금','p-plan':'자금 · 세금','p-sell':'매도 신호','p-commute':'직주근접','p-more':'더보기'};
 function go(id){ if(!$('unitDrawer').hidden) closeUnit(); document.querySelectorAll('section.page').forEach(p=>p.classList.toggle('on',p.id===id));
-  const tabId=id.startsWith('n7-')?id:'p-more'; const sideId=id==='p-plan'?'p-money':id;
+  const tabId=(id.startsWith('n7-')||id==='p-sell')?id:'p-more'; const sideId=id==='p-plan'?'p-money':id;
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===tabId));
   document.querySelectorAll('aside nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===sideId));
   $('pgTitle').textContent=PG_T[id]||''; window.scrollTo(0,0);
