@@ -668,6 +668,23 @@ tbody tr:hover td.scn{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .n7 #n7_nextTodo .step .m{font-size:13.5px}
 .n7 #n7_nextTodo .note{margin-top:4px}
 .legend .lgt{cursor:pointer;user-select:none;padding:3px 8px;border-radius:999px;border:1px solid rgba(127,127,127,.3);transition:opacity .15s}.legend .lgt.off{opacity:.4;text-decoration:line-through}.legend .lgt.off i{background:var(--mut)!important}
+.n7 .lst{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.n7 .lst .lh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.n7 .lst .lh .mut{font-size:12px;color:var(--mut)}
+.n7 .lst .lempty{font-size:12px;color:var(--mut);background:var(--panel);border-radius:8px;padding:9px 10px}
+.n7 .lst .li{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 8px;margin-bottom:5px}
+.n7 .lst .li.best{border-color:var(--ok)}
+.n7 .lst .li img{width:44px;height:58px;object-fit:cover;object-position:top;border-radius:6px;flex:none;cursor:zoom-in;border:1px solid var(--line)}
+.n7 .lst .li .noth{width:44px;text-align:center;font-size:20px;flex:none}
+.n7 .lst .lt{flex:1;min-width:0}.n7 .lst .lt b{font-size:14px}.n7 .lst .lt b em{font-style:normal;font-size:10.5px;color:#fff;background:var(--ok);border-radius:999px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.n7 .lst .lt small{display:block;font-size:11.5px;color:var(--mut)}
+.n7 .lst .la{display:flex;gap:4px}.n7 .lst .la button{border:1px solid var(--line);background:var(--panel2);color:var(--fg,inherit);border-radius:7px;padding:5px 8px;font-size:12px}
+.n7 .lst .la .x{color:var(--mut)}
+.n7 .lcnt{color:var(--acc);font-weight:700}
+.n7zoom{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:16px}.n7zoom img{max-width:100%;max-height:100%;border-radius:8px}
+.n7 .nav{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.n7 .nav .nvb{display:block;text-align:center;background:#03C75A;color:#fff;font-weight:800;border-radius:10px;padding:10px;text-decoration:none;font-size:14px}
+.n7 .nav .nvs{font-size:11.5px;color:var(--mut);margin-top:6px}.n7 .nav .lnk{border:0;background:none;color:var(--acc);font-size:11.5px;padding:0;text-decoration:underline}
+.n7 .nav .r input{flex:1;min-width:0;width:auto}
 </style>
 </head>
 <body>
@@ -2626,6 +2643,18 @@ const C0=JSON.parse(JSON.stringify(C));let CUS=[];
 let ADD=null,AREG=0,CAPING=null;
 function saveCus(){try{N7set('cus',(C.filter(c=>c.cus).map(({id,...r})=>r)))}catch(e){}}
 let ASK={};
+// 후보별 매물(캡처) 리스트
+const ckey=c=>c.p+'|'+c.nm+'|'+c.sub;
+function lstAll(){const o=N7get('lst');return (o&&typeof o==='object')?o:{}}
+function lstOf(c){return (lstAll()[ckey(c)]||[]).slice().sort((a,b)=>(a.v||9e9)-(b.v||9e9))}
+function lstSet(c,arr){const o=JSON.parse(JSON.stringify(lstAll()));if(arr.length)o[ckey(c)]=arr;else delete o[ckey(c)];N7set('lst',o)}
+function n7today(){return new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'})}
+function mkThumb(file){return new Promise(r=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const w=320,h=Math.round(im.height*w/im.width);const cv=document.createElement('canvas');cv.width=w;cv.height=Math.min(h,640);cv.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);r(cv.toDataURL('image/jpeg',0.6))};im.onerror=()=>r('');im.src=u})}
+function lstEntry(o,th){return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),v:o.price||0,ar:o.excl?o.excl+'㎡':(o.supply?'공급 '+o.supply+'㎡':''),fl:o.floor||'',dong:o.dong||'',d:n7today(),th:th||''}}
+function applyMin(c){if(c.gap||c.p==='D')return false;const L=lstOf(c).filter(x=>x.v);if(!L.length)return false;const v=L[0].v;c.price=[v];c.lbl='호가 '+fmtE(v);const d=new Date();c.upd=(d.getMonth()+1)+'.'+d.getDate();
+  if(c.cus)saveCus();else{ASK[c.id]={v,d:c.upd};try{N7set('ask',ASK)}catch(e){}}return true}
+function pickImages(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.onchange=()=>{if(i.files.length)cb([...i.files])};i.click()}
+function zoomImg(src){const d=document.createElement('div');d.className='n7zoom';d.innerHTML='<img src="'+src+'">';d.onclick=()=>d.remove();document.body.appendChild(d)}
 function initData(){C.length=0;C0.forEach(c=>C.push(JSON.parse(JSON.stringify(c))));
  try{CUS=JSON.parse(JSON.stringify(N7get('cus')||[]))}catch(e){CUS=[]} CUS.forEach(c=>C.push(c));
  try{ASK=JSON.parse(JSON.stringify(N7get('ask')||{}))}catch(e){ASK={}}
@@ -2642,13 +2671,27 @@ function fit(c){
   if(c.p==='D'){const m=c.price.map(x=>Math.round(pmt(general(x,c.reg),4.7)));return need<=CASH?['y','일반대출만 · 월 '+m.join(' / ')+'만']:['r','현금 '+fmtE(need-CASH)+' 부족'];}
   return need<=CASH?['y','일반대출 · 월 '+Math.round(pmt(g,4.7))+'만']:['r','현금 '+fmtE(need-CASH)+' 부족'];
 }
+function navAll(){const o=N7get('nav');return (o&&typeof o==='object')?o:{}}
+function navUrl(c){const v=navAll()[ckey(c)];if(v){if(/^\d+$/.test(v))return isMob?`https://m.land.naver.com/complex/info/${v}?tradTpCd=A1&ptpNo=1`:`https://new.land.naver.com/complexes/${v}?a=APT:ABYG:JGC&e=RETAIL&b=A1`;return v}
+  const q=c.nm.split(/\s+or\s+|·/)[0].replace(/\s*분양권$/,'').trim();return LINKS.naver(q)}
+function navHtml(c){const v=navAll()[ckey(c)];
+  return `<div class="nav"><a class="nvb" href="${navUrl(c)}" target="_blank" rel="noopener">🏠 네이버부동산 ${v?'단지 페이지':'에서 찾기'} ↗</a>
+  <div class="nvs">${v?`✓ 단지 연결됨${/^\d+$/.test(v)?' ('+v+')':''} · <button class="lnk" data-nvdel="${c.id}">해제</button>`:'처음엔 검색 결과로 열립니다. 단지 페이지 주소(…/complexes/숫자)나 공유 링크를 붙여넣으면 다음부터 바로 열립니다.'}</div>
+  ${v?'':`<div class="r"><input type="url" id="n7_nvIn" placeholder="네이버부동산 단지 주소 붙여넣기"><button class="sv" data-nvsv="${c.id}">연결</button></div>`}</div>`}
+const fmtP=v=>{const e=Math.floor(v/10000),r=v%10000;return (e?e+'억':'')+(r?(e?' ':'')+r.toLocaleString():'')};
+function lstHtml(c){const L=lstOf(c);const auto=!(c.gap||c.p==='D');
+  let h=`<div class="lst"><div class="lh"><b>📋 매물 리스트</b><span class="mut">${L.length?L.length+'건'+(L[0].v?' · 최저 '+fmtP(L[0].v):''):'아직 없음'}</span></div>`;
+  if(!L.length) h+=`<div class="lempty">📷 캡처를 누르면 네이버부동산 매물 화면을 읽어 여기에 쌓입니다. 여러 장을 한 번에 골라도 됩니다.</div>`;
+  L.forEach((x,i)=>{h+=`<div class="li${i===0&&x.v?' best':''}">${x.th?`<img src="${x.th}" data-zoom="${c.id}|${x.id}">`:'<span class="noth">📄</span>'}<div class="lt"><b>${x.v?fmtP(x.v):'금액 ?'}${i===0&&x.v?'<em>최저</em>':''}</b><small>${[x.ar,x.fl&&x.fl+'층',x.dong&&x.dong+'동'].filter(Boolean).join(' · ')||'정보 없음'}</small><small>${x.d.slice(5).replace('-','.')} 등록</small></div><div class="la">${x.v?`<button data-lap="${c.id}|${x.v}">적용</button>`:''}<button class="x" data-ldel="${c.id}|${x.id}">✕</button></div></div>`});
+  h+=`<div class="note" style="margin-top:6px">${auto?'캡처로 매물을 넣으면 리스트의 <b>최저 호가</b>가 후보 호가로 자동 반영됩니다. 다른 매물 기준으로 보려면 「적용」 후 저장.':'갭·분양권 후보는 기록만 쌓이고, 금액은 직접 저장합니다.'}</div></div>`;
+  return h}
 function renderCand(f){
   let h='';['A','B','C','D'].forEach(p=>{if(f!=='all'&&f!==p)return;
     const list=C.filter(c=>c.p===p);
     h+=`<div class="plan"><div class="ph"><span class="tag ${PL[p][0]}">PLAN ${p}</span><span class="nm">${PL[p][1]}</span><span class="sub">${PL[p][2]}</span></div>`;
     list.forEach(c=>{const [k,t]=fit(c);
-      h+=`<div class="apt" data-id="${c.id}"><span class="lb ${c.reg?'b-reg':'b-ok'}">${c.reg?'규제':'비규제'}</span><div class="nm">${c.star?'★ ':''}${c.nm}${c.cus?'<span class="new">추가</span>':''}<small>${c.sub}${c.upd?' · <span class="upd">호가 갱신 '+c.upd+'</span>':''}</small></div><div class="pr">${c.lbl}<small class="fit ${k}">${t}</small></div></div>`;
-      if(OPEN===c.id){const v=c.gap||c.price[0];h+=`<div class="edit"><b>${c.gap?'필요 투자금(갭)':'호가'} 입력</b> <span class="mut">· 만원 단위</span><div class="r"><input type="number" id="n7_askIn" value="${v}" step="500"><span>만</span><button class="sv" data-sv="${c.id}">저장</button><button class="cp" data-capp="${c.id}">📷 캡처</button>${c.cus?`<button class="cp dl" data-del="${c.id}">삭제</button>`:''}</div><div class="note" style="margin-top:6px">저장하면 목표 탭 · 자금 계산에 바로 반영. 실제 앱에서는 기존 호가 기록(날짜별)과 네이버부동산 바로가기도 여기 표시.</div></div>`}});
+      h+=`<div class="apt" data-id="${c.id}"><span class="lb ${c.reg?'b-reg':'b-ok'}">${c.reg?'규제':'비규제'}</span><div class="nm">${c.star?'★ ':''}${c.nm}${c.cus?'<span class="new">추가</span>':''}<small>${c.sub}${c.upd?' · <span class="upd">호가 갱신 '+c.upd+'</span>':''}${(()=>{const n=lstOf(c).length;return n?' · <span class="lcnt">📋 매물 '+n+'건</span>':''})()}</small></div><div class="pr">${c.lbl}<small class="fit ${k}">${t}</small></div></div>`;
+      if(OPEN===c.id){const v=c.gap||c.price[0];h+=`<div class="edit"><b>${c.gap?'필요 투자금(갭)':'호가'} 입력</b> <span class="mut">· 만원 단위</span><div class="r"><input type="number" id="n7_askIn" value="${v}" step="500"><span>만</span><button class="sv" data-sv="${c.id}">저장</button><button class="cp" data-capp="${c.id}">📷 캡처</button>${c.cus?`<button class="cp dl" data-del="${c.id}">삭제</button>`:''}</div>${navHtml(c)}${lstHtml(c)}</div></div>`}});
     if(ADD===p){const gp=p==='C';const K=CAP||{};h+=`<div class="form">${K.url?`<img class="capimg" src="${K.url}"><div class="capmsg">${K.msg||''}</div>`:''}<div class="fl"><span>단지명</span><input type="text" id="n7_aNm" placeholder="예: 별내 ○○아파트" value="${K.name||''}"></div><div class="fl"><span>평형·메모</span><input type="text" id="n7_aSub" placeholder="예: 59㎡ · 역 도보 5분" value="${K.sub||''}"></div><div class="fl"><span>지역</span><div class="tg" id="n7_aReg"><button class="${AREG?'':'on'}" data-r="0">비규제</button><button class="${AREG?'on':''}" data-r="1">규제</button></div></div><div class="fl"><span>${gp?'갭(투자금)':'호가'}</span><input type="number" id="n7_aV" step="500" placeholder="만원" value="${(!gp&&K.price)||''}"><span>만</span></div><div class="bt"><button class="cp" id="n7_aCancel" style="background:var(--panel2)">취소</button><button class="sv" id="n7_aSave" style="background:var(--acc);color:#fff">PLAN ${p}에 추가</button></div></div>`}
     else if(CAPING===p) h+=`<div class="form"><div class="capmsg">📷 캡처 글자 읽는 중… (처음 한 번은 10초 정도)</div></div>`
     else h+=`<div class="addrow"><button class="capb" data-cap="${p}">📷 캡처로 추가</button><button class="addb" data-add="${p}">+ 직접 입력</button></div>`;
@@ -2658,9 +2701,9 @@ function renderCand(f){
   document.getElementById('n7_candList').innerHTML=h;
   document.querySelectorAll('#n7_candList .apt').forEach(a=>a.onclick=()=>{const id=+a.dataset.id;OPEN=(OPEN===id?null:id);renderCand(FILTER)});
   document.querySelectorAll('#n7_candList [data-cap]').forEach(b=>b.onclick=()=>{const p=b.dataset.cap;pickImage(async f=>{CAPING=p;ADD=null;OPEN=null;renderCand(FILTER);
-    try{const o=await readCapture(f);const sub=[o.excl?o.excl+'㎡':(o.supply?'공급 '+o.supply+'㎡':''),o.floor?o.floor+'층':'',o.dong?o.dong+'동':''].filter(Boolean).join(' · ');
+    try{const [o,th]=await Promise.all([readCapture(f),mkThumb(f)]);const sub=[o.excl?o.excl+'㎡':(o.supply?'공급 '+o.supply+'㎡':''),o.floor?o.floor+'층':'',o.dong?o.dong+'동':''].filter(Boolean).join(' · ');
       const miss=[!o.cleanName&&'단지명',!o.price&&'호가'].filter(Boolean);
-      CAP={url:o.url,name:o.cleanName||'',sub,price:o.price||'',msg:miss.length?'⚠️ '+miss.join('·')+'을(를) 못 읽었어요. 직접 채워주세요.':'✅ 읽은 내용 확인 후 「추가」만 누르세요.'};}
+      CAP={ent:lstEntry(o,th),url:o.url,name:o.cleanName||'',sub,price:o.price||'',msg:miss.length?'⚠️ '+miss.join('·')+'을(를) 못 읽었어요. 직접 채워주세요.':'✅ 읽은 내용 확인 후 「추가」만 누르세요.'};}
     catch(e){CAP={msg:'⚠️ '+e.message+' — 직접 입력해 주세요.'}}
     CAPING=null;ADD=p;AREG=0;renderCand(FILTER)})});
   document.querySelectorAll('#n7_candList [data-add]').forEach(b=>b.onclick=()=>{ADD=b.dataset.add;CAP=null;AREG=0;OPEN=null;renderCand(FILTER);setTimeout(()=>document.getElementById('n7_aNm').focus(),50)});
@@ -2669,10 +2712,17 @@ function renderCand(f){
   const as=document.getElementById('n7_aSave');if(as)as.onclick=()=>{const nm=document.getElementById('n7_aNm').value.trim(),v=+document.getElementById('n7_aV').value;if(!nm||!v){alert('단지명과 금액을 넣어주세요');return}
     const d=new Date(),p=ADD,c={p,no:'',nm,sub:document.getElementById('n7_aSub').value.trim()||'직접 추가',reg:AREG,cus:1,upd:(d.getMonth()+1)+'.'+d.getDate()};
     if(p==='C'){c.gap=v;c.lbl='갭 '+fmtE(v)}else{c.price=[v];c.lbl='호가 '+fmtE(v)}
-    c.id=C.length;C.push(c);saveCus();ADD=null;CAP=null;renderCand(FILTER)};
-  document.querySelectorAll('#n7_candList [data-del]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const id=+b.dataset.del;if(!confirm('이 후보를 삭제할까요?'))return;C.splice(id,1);C.forEach((c,i)=>c.id=i);saveCus();OPEN=null;renderCand(FILTER)});
-  document.querySelectorAll('#n7_candList [data-capp]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();pickImage(async f=>{const inp=document.getElementById('n7_askIn');b.textContent='읽는 중…';
-    try{const o=await readCapture(f);if(o.price){inp.value=o.price;b.textContent='✅ '+fmtE(o.price)+' 읽음'}else b.textContent='⚠️ 금액 못 읽음'}catch(er){b.textContent='⚠️ 인식 실패'}})});
+    c.id=C.length;C.push(c);saveCus();if(CAP&&CAP.ent){const en=CAP.ent;if(p!=='C')en.v=v;lstSet(c,[en]);}ADD=null;CAP=null;OPEN=c.id;renderCand(FILTER)};
+  document.querySelectorAll('#n7_candList [data-del]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const id=+b.dataset.del;if(!confirm('이 후보를 삭제할까요?'))return;lstSet(C[id],[]);{const o=JSON.parse(JSON.stringify(navAll()));delete o[ckey(C[id])];N7set('nav',o);}C.splice(id,1);C.forEach((c,i)=>c.id=i);saveCus();OPEN=null;renderCand(FILTER)});
+  document.querySelectorAll('#n7_candList [data-capp]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const c=C[+b.dataset.capp];pickImages(async fs=>{let ok=0,miss=0;
+    for(let i=0;i<fs.length;i++){b.textContent=`읽는 중… ${i+1}/${fs.length}`;try{const [o,th]=await Promise.all([readCapture(fs[i]),mkThumb(fs[i])]);const L=lstAll()[ckey(c)]||[];L.push(lstEntry(o,th));lstSet(c,L);o.price?ok++:miss++;}catch(er){miss++}}
+    const ap=applyMin(c);OPEN=c.id;renderCand(FILTER);toast(`매물 ${ok+miss}건 등록`+(miss?` (금액 못 읽음 ${miss}건)`:'')+(ap?' · 최저 호가 반영':''))})});
+  document.querySelectorAll('#n7_candList [data-lap]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const inp=document.getElementById('n7_askIn');inp.value=b.dataset.lap.split('|')[1];inp.focus();toast('금액을 넣었습니다 · 저장을 누르세요')});
+  document.querySelectorAll('#n7_candList [data-ldel]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const [ci,lid]=b.dataset.ldel.split('|');const c=C[+ci];if(!confirm('이 매물을 리스트에서 지울까요?'))return;lstSet(c,(lstAll()[ckey(c)]||[]).filter(x=>x.id!==lid));applyMin(c);renderCand(FILTER)});
+  document.querySelectorAll('#n7_candList [data-nvsv]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const c=C[+b.dataset.nvsv];const v=parseNaver(document.getElementById('n7_nvIn').value);if(!v){toast('네이버부동산 단지 주소를 붙여넣어 주세요');return}const o=JSON.parse(JSON.stringify(navAll()));o[ckey(c)]=v;N7set('nav',o);renderCand(FILTER);toast('단지 페이지를 연결했습니다')});
+  document.querySelectorAll('#n7_candList [data-nvdel]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const c=C[+b.dataset.nvdel];const o=JSON.parse(JSON.stringify(navAll()));delete o[ckey(c)];N7set('nav',o);renderCand(FILTER)});
+  document.querySelectorAll('#n7_candList .nav a').forEach(a=>a.onclick=e=>e.stopPropagation());
+  document.querySelectorAll('#n7_candList [data-zoom]').forEach(im=>im.onclick=(e)=>{e.stopPropagation();zoomImg(im.src)});
   document.querySelectorAll('#n7_candList [data-sv]').forEach(b=>b.onclick=()=>{const id=+b.dataset.sv,v=+document.getElementById('n7_askIn').value;if(!v)return;
     const d=new Date();ASK[id]={v,d:(d.getMonth()+1)+'.'+d.getDate()};try{N7set('ask',(ASK))}catch(e){}
     const c=C[id];if(c.gap)c.gap=v;else c.price=[v];c.lbl=(c.gap?(c.sub.includes('재개발')?'초기 ':'갭 '):'호가 ')+fmtE(v);c.upd=ASK[id].d;if(c.cus){delete ASK[id];try{N7set('ask',(ASK))}catch(e){}saveCus()}OPEN=null;renderCand(FILTER)});
