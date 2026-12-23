@@ -2450,7 +2450,7 @@ let rT; window.addEventListener('resize',()=>{clearTimeout(rT); rT=setTimeout(()
 renderAll();
 loadData();
 if(S.src==='sheet'&&S.sheetUrl&&navigator.onLine) syncSheet();
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{});{let _rl=false;const _had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(_had&&!_rl){_rl=true;location.reload();}});}
 if(!S.mig1120){ const w=Array.isArray(S.watch)?S.watch.slice():DEF_WATCH.slice(); ['래미안안양메가트리아|59','안양역삼성래미안|59'].forEach(k=>{ if(CX[k]&&!w.includes(k)&&w.length<WATCH_MAX) w.push(k); }); S.watch=w;
   const B=Array.isArray(S.watchB)?S.watchB.slice():[]; if(!B.some(x=>/라온/.test(x))) B.push('덕소역라온프라이빗리버포레'); S.watchB=B; S.mig1120=1; save(); renderDash(); renderGap(); }
 renderSyncCard(); if(syncReady()) syncPull(true);
